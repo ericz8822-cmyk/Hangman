@@ -1,6 +1,6 @@
 require 'json'
 
-class Serializer
+module Serializer
   def save_game
     data = {}
     File.open(File.join(__dir__, "..", "data", "saved_game.json"), "w") do |file|
