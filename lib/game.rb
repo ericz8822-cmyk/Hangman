@@ -23,8 +23,7 @@ class Game
   def sample_word
     @target_word = LIBRARY.sample
     puts "The target word has been chosen."
-    puts "The target word has #{@target_word.length} letters:"
-    puts "\t" + "_" * @target_word.length
+    puts "The target word has #{@target_word.length} letters:" + "_" * @target_word.length
   end
 
   def get_guess
