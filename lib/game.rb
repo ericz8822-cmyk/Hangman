@@ -23,7 +23,7 @@ class Game
   def sample_word
     @target_word = LIBRARY.sample
     puts "The target word has been chosen."
-    puts "The target word has #{@target_word.length} letters:" + "_" * @target_word.length
+    puts "The target word has #{@target_word.length} letters:\t" + "_" * @target_word.length
   end
 
   def get_guess
@@ -76,8 +76,7 @@ class Game
   end
 
   def check_end_game
-    puts "The length of the word is #{@target_word.length}."
-    puts "The numebr of places you guessed right is #{}@already_correct_place}."
+    puts "The number of places you guessed right is #{@already_correct_place}."
     if @number_wrong == 6
       puts "You have used up your 6 chances: YOU ARE HUNG."
       puts "The correct answer is #{@target_word}. :)"
@@ -90,7 +89,7 @@ class Game
       @end_round = true
       return
     end
-    puts "The characters left are \n\t#{(LETTERS - @already_guessed).join}"
+    puts "The characters left are \t#{(LETTERS - @already_guessed).join}"
   end
 
   def show_try
@@ -99,7 +98,9 @@ class Game
   end
 
   def show_round
-    @round += 1
+    if @try == 0
+      @round += 1
+    end
     @end_round = false
     puts "\n\n=========="
     puts "==Round#{@round}=="
@@ -132,14 +133,37 @@ class Game
         input = gets.strip.downcase
         case input
         when 'y' 
-          game.save_game
-          game.end_game = true
+          save_game
+          @end_game = true
+          puts "Game saved"
           break
         when 'n' 
-          game.end_game = true
+          @end_game = true
+          puts "Game not saved"
           break
         end
       end
+      puts "Please enter a valid answer: y/n"
+    end
+  end
+
+  def intro_after_saving
+    puts "\n=========="
+    puts "Up to now you have played #{@round} rounds."
+    puts "Among them, you successfully guessed the right answer for #{@try_hist.length} times,"
+    puts "\twith a rate of #{@try_hist.length / @round.to_f * 100}%."
+    if @try_hist.length != 0
+      puts "On average, it takes you #{@try_hist.sum.fdiv(@try_hist.length)} wrong try/tries to guess the correct answer. "
+    end
+    puts "=========="
+    if @try == 0
+      puts "\nNext, you are on round #{@round + 1}."
+    else
+      puts "\nNext, you are on round #{@round}, try #{@try + 1}"
+      puts "The current status of the word is #{put_together}, with length #{@target_word.length}."
+      puts "In this round, you still have #{6 - @number_wrong} chances for wrong characters."
+      puts $hangman_image[@number_wrong]
+      puts "The characters left are \t#{(LETTERS - @already_guessed).join}"
     end
   end
 end
