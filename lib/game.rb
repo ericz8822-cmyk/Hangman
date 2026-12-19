@@ -4,7 +4,7 @@ require_relative 'serializer'
 class Game
   include Serializer
 
-  attr_accessor :end_game, :end_round
+  attr_accessor :end_game, :end_round, :try, :round, :number_wrong, :already_correct_place, :try_hist, :target_word, :already_guessed
   LIBRARY = File.readlines(File.join(__dir__, "..", "data", "filtered.txt"), chomp: true)
   LETTERS = [*'a'..'z']
 
@@ -23,15 +23,19 @@ class Game
   def sample_word
     @target_word = LIBRARY.sample
     puts "The target word has been chosen."
+    puts "The target word has #{@target_word.length} letters:"
+    puts "\t" + "_" * @target_word.length
   end
 
   def get_guess
     while true 
       puts "Please enter a character that you think would be in the target word or type SAVE to save the game."
-      input = gets.strip.downcase
+      input = gets.strip
       if input == "SAVE"
-        return inputs
-      elsif input.length > 1
+        return input
+      end
+      input = input.downcase
+      if input.length > 1
         puts "Please enter just one character."
       elsif !LETTERS.include?(input)
         puts "Please enter a English character from a to z."
@@ -46,8 +50,11 @@ class Game
 
   def show_result(c)
     if c == "SAVE"
+      @try -= 1
       @end_game = true
       @end_round = true
+      save_game
+      puts "Game saved"
       return
     end
     correct_place = @target_word.chars.reduce(0) { |sum, char| sum + (@already_guessed.include?(char) ? 1 : 0)}
